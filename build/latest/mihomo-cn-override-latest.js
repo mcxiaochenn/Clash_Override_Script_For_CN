@@ -3,7 +3,7 @@
 // 基于 mcxiaochenn/clash-rules-cn 的覆写脚本
 // 适用于 mihomo (Clash Meta) 内核 + Clash Verge Rev
 //
-// 版本：v2026.11.26.03
+// 版本：v2026.12.09.03
 // 规则来源：mcxiaochenn/clash-rules-cn
 // 作者：辰渊尘(ChenDusk) — https://blog.mcxiaochen.top
 // 辅助：ClaudeCode
@@ -192,6 +192,22 @@ const groupBaseOption = {
   "hidden": false
 };
 
+// 强制走代理的 Google / Play 核心域名（优先于广告过滤与直连规则，避免被 .cn 或误杀规则截胡）
+const forceProxyDomains = [
+  "googleapis.cn",             // 包含 services.googleapis.cn，防止被 direct-domain 的 .cn 截胡
+  "xn--ngstr-lra8j.com",       // Google Play APK 下载 CDN
+  "gvt1.com",                  // APK 下载跳转 redirector.gvt1.com + 内容 CDN
+  "gvt2.com",                  // Google Play / Chrome 组件分发 CDN，避免被部分广告规则误杀
+  "gvt3.com",
+  "android.clients.google.com",
+  "c.android.clients.google.com",
+  "dl.google.com",
+  "play.google.com",
+  "play.googleapis.com",
+  "play-fe.googleapis.com",
+  "ggpht.com",
+];
+
 // 路由规则
 const rules = [
   // ===== 用户自定义直连规则 =====
@@ -200,16 +216,12 @@ const rules = [
   ...directDomains.map(domain => `DOMAIN-SUFFIX,${domain.replace(/^\+\./, "")},DIRECT`),
   ...directIPs.map(ip => `IP-CIDR,${ip},DIRECT,no-resolve`),
 
-  // ===== Google / Play 商店下载链路（必须放在所有 RULE-SET 之前）=====
-  // direct-domain（中国直连表）与 proxy-domain（需代理表）存在重叠条目，
-  // 而 direct-domain 匹配在前，会把这些域名抢成直连，
-  // 表现就是 Play 商店「浏览正常、下载/更新失败」。这里显式钉死走代理。
-  "DOMAIN-SUFFIX,gvt1.com,节点选择",            // APK 下载跳转 redirector.gvt1.com + 内容 CDN
-  "DOMAIN-SUFFIX,gvt1-cn.com,全局直连",         // Google 国内 CDN 镜像（证书 *.google.cn），被 reject-domain 误判成广告
-  "DOMAIN-SUFFIX,android.clients.google.com,节点选择",
-  "DOMAIN-SUFFIX,c.android.clients.google.com,节点选择",
-  "DOMAIN-SUFFIX,dl.google.com,节点选择",
-  "DOMAIN-KEYWORD,mtalk.google.com,节点选择",   // FCM 推送，被 reject-domain 误判成广告
+  // ===== Google / Play 商店下载与推送链路（必须放在所有 RULE-SET 之前）=====
+  // direct-domain 含 .cn 及部分重叠 Google 条目且匹配在前，reject-domain 亦可能误杀下载/推送域，
+  // 这里显式前置分流，避免 Play 商店「浏览正常、下载/更新失败」。
+  ...forceProxyDomains.map(domain => `DOMAIN-SUFFIX,${domain},节点选择`),
+  "DOMAIN-SUFFIX,gvt1-cn.com,全局直连",         // Google 国内 CDN 镜像（证书 *.google.cn），直连可达
+  "DOMAIN-KEYWORD,mtalk.google.com,节点选择",   // FCM 推送，防止被误判为直连或广告
 
   // ===== 黑名单模式 — 直连优先，仅命中代理规则走代理 =====
   // 广告拦截
@@ -467,7 +479,8 @@ function main(config) {
       ...groupBaseOption,
       "name": "广告过滤",
       "type": "select",
-      "proxies": ["REJECT", "DIRECT"],
+      // 默认置为 DIRECT（关闭），用户可手动切换为 REJECT 开启过滤
+      "proxies": ["DIRECT", "REJECT"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/bug.svg"
     },
     {
