@@ -49,7 +49,7 @@ node --check mihomo-cn-override.js
 
 ## CI/CD
 
-- **每日版**：`.github/workflows/daily-release.yml`，每日北京时间 8:00 自动触发，版本格式 `vYYYY.MM.DD.NB`
+- **每日版**：`.github/workflows/daily-release.yml`，每日北京时间 8:00 及推送 `mihomo-cn-override.js` 到 `main` 时自动触发，版本格式 `vYYYY.MM.DD.NB`
 - **稳定版**：`.github/workflows/stable-release.yml`，手动触发，版本格式 `vYYYY.MM.DD.NB`
 - 两个 workflow 共用同一版本计算逻辑（Asia/Shanghai 时区，NB 从 01 每日递增），仅 Latest/Pre-release 标签不同
 - 流程：更新脚本版本号 → `node --check` 验证语法 → commit → 创建 GitHub Release → 更新 build/ 目录

@@ -1,10 +1,15 @@
 # 每日自动发布（Daily Release）
-# 每天北京时间 8:00（UTC 0:00）自动构建并发布每日版
+# 每天北京时间 8:00（UTC 0:00）或推送 mihomo-cn-override.js 到 main 时自动构建并发布每日版
 # 版本格式：vYYYY.MM.DD.NB（Shanghai 时区，NB 每日重置）
 
 name: Daily Release
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mihomo-cn-override.js'
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
@@ -18,6 +23,12 @@ concurrency:
 
 jobs:
   release:
+    # 防止自动化提交（版本号回写、构建产物更新）再次触发循环发布
+    if: >-
+      github.event_name != 'push' ||
+      (github.actor != 'github-actions[bot]' &&
+      !startsWith(github.event.head_commit.message, 'chore: bump version') &&
+      !startsWith(github.event.head_commit.message, 'chore: update build/'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
