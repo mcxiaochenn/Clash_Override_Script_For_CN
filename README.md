@@ -7,7 +7,8 @@
 - 基于 mcxiaochenn/clash-rules-cn 聚合规则集（CDN 加速）
 - 按地区自动分组：香港、日本、美国、韩国、台湾、新加坡、英国、德国、法国、印度、澳门、马来西亚、荷兰、立陶宛
 - AI 服务单独分组（OpenAI、Anthropic、Google Gemini 等，默认走美国节点）
-- 广告过滤默认关闭（可手动开启）
+- 广告过滤默认关闭（`DIRECT`，可手动切换为 `REJECT` 开启）
+- Google Play 等易被 `.cn` 或广告列表误伤的核心域名已前置代理兜底
 - 支持用户自定义直连 IP/域名（Tailscale、WireGuard 等）
 - GeoIP 数据源统一使用 clash-rules-cn（Country.mmdb / Country-asn.mmdb）
 - 空节点组自动回退 DIRECT，不会报错
