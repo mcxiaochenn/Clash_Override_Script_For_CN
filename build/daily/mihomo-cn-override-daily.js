@@ -3,7 +3,7 @@
 // 基于 mcxiaochenn/clash-rules-cn 的覆写脚本
 // 适用于 mihomo (Clash Meta) 内核 + Clash Verge Rev
 //
-// 版本：v2026.12.17.01
+// 版本：v2026.12.17.02
 // 规则来源：mcxiaochenn/clash-rules-cn
 // 作者：辰渊尘(ChenDusk) — https://blog.mcxiaochen.top
 // 辅助：ClaudeCode
@@ -192,7 +192,7 @@ const groupBaseOption = {
   "hidden": false
 };
 
-// 强制走代理的 Google / Play 核心域名（优先于广告过滤与直连规则，避免被 .cn 或误杀规则截胡）
+// 强制走代理的 Google / Play / reCAPTCHA 核心域名（优先于广告过滤与直连规则，避免被 .cn 或误杀规则截胡）
 const forceProxyDomains = [
   "googleapis.cn",             // 包含 services.googleapis.cn，防止被 direct-domain 的 .cn 截胡
   "xn--ngstr-lra8j.com",       // Google Play APK 下载 CDN
@@ -206,6 +206,9 @@ const forceProxyDomains = [
   "play.googleapis.com",
   "play-fe.googleapis.com",
   "ggpht.com",
+  "recaptcha.net",             // reCAPTCHA 脚本与验证框；direct-domain 规则集也会把 .recaptcha.net 抢成直连
+  "recaptcha-cn.net",          // reCAPTCHA 备用域名
+  "gstatic.com",               // reCAPTCHA 静态资源；direct-domain 中含 www/ssl/fonts 等易被直连的子域
 ];
 
 // 路由规则
@@ -216,9 +219,9 @@ const rules = [
   ...directDomains.map(domain => `DOMAIN-SUFFIX,${domain.replace(/^\+\./, "")},DIRECT`),
   ...directIPs.map(ip => `IP-CIDR,${ip},DIRECT,no-resolve`),
 
-  // ===== Google / Play 商店下载与推送链路（必须放在所有 RULE-SET 之前）=====
+  // ===== Google / Play / reCAPTCHA 前置代理链路（必须放在所有 RULE-SET 之前）=====
   // direct-domain 含 .cn 及部分重叠 Google 条目且匹配在前，reject-domain 亦可能误杀下载/推送域，
-  // 这里显式前置分流，避免 Play 商店「浏览正常、下载/更新失败」。
+  // 这里显式前置分流，避免 Play 商店「浏览正常、下载/更新失败」以及 reCAPTCHA 校验框不显示。
   ...forceProxyDomains.map(domain => `DOMAIN-SUFFIX,${domain},节点选择`),
   "DOMAIN-SUFFIX,gvt1-cn.com,全局直连",         // Google 国内 CDN 镜像（证书 *.google.cn），直连可达
   "DOMAIN-KEYWORD,mtalk.google.com,节点选择",   // FCM 推送，防止被误判为直连或广告
@@ -436,6 +439,19 @@ function main(config) {
     {
       ...groupBaseOption,
       "name": "全部节点",
+      "type": "url-test",
+      "tolerance": 100,
+      "include-all": true,
+      "exclude-filter": "直连|DIRECT",
+      "hidden": true,
+      "empty-fallback": "DIRECT",
+    },
+    // DNS 专用出口（隐藏）：兼容 MiHub 等订阅生成的 `#🌐 DNS 出口` 引用。
+    // 本脚本会整体替换 proxy-groups，若丢掉原订阅的同名组，dns 段中的引用就会悬空，
+    // 导致解析国外域名时报 `interface 🌐 DNS 出口 not found`。
+    {
+      ...groupBaseOption,
+      "name": "🌐 DNS 出口",
       "type": "url-test",
       "tolerance": 100,
       "include-all": true,
