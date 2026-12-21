@@ -3,7 +3,7 @@
 // 基于 mcxiaochenn/clash-rules-cn 的覆写脚本
 // 适用于 mihomo (Clash Meta) 内核 + Clash Verge Rev
 //
-// 版本：v2026.12.17.03
+// 版本：v2026.12.21.03
 // 规则来源：mcxiaochenn/clash-rules-cn
 // 作者：辰渊尘(ChenDusk) — https://blog.mcxiaochen.top
 // 辅助：ClaudeCode
@@ -228,6 +228,7 @@ const rules = [
 
   // ===== 黑名单模式 — 直连优先，仅命中代理规则走代理 =====
   // 广告拦截
+  // 未被前置规则命中的 reject-domain 流量，由「广告过滤」组决定出口：DIRECT / REJECT / 节点选择
   "RULE-SET,reject-domain,广告过滤",
   // 特定服务分流
   "RULE-SET,icloud-domain,苹果服务",
@@ -495,8 +496,9 @@ function main(config) {
       ...groupBaseOption,
       "name": "广告过滤",
       "type": "select",
-      // 默认置为 DIRECT（关闭），用户可手动切换为 REJECT 开启过滤
-      "proxies": ["DIRECT", "REJECT"],
+      // 默认置为 DIRECT（关闭）；可手动切换为 REJECT 开启过滤，
+      // 或切换为「节点选择」交给主选择组转发（主组需选中可用代理，而不是 DIRECT）
+      "proxies": ["DIRECT", "REJECT", "节点选择"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/bug.svg"
     },
     {
