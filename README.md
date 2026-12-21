@@ -7,7 +7,7 @@
 - 基于 mcxiaochenn/clash-rules-cn 聚合规则集（CDN 加速）
 - 按地区自动分组：香港、日本、美国、韩国、台湾、新加坡、英国、德国、法国、印度、澳门、马来西亚、荷兰、立陶宛
 - AI 服务单独分组（OpenAI、Anthropic、Google Gemini 等，默认走美国节点）
-- 广告过滤默认关闭（`DIRECT`，可手动切换为 `REJECT` 开启）
+- 广告过滤默认关闭（`DIRECT`，可手动切换为 `REJECT` 开启；也可切换为 `节点选择`，由主选择组的当前出口转发）
 - Google Play、reCAPTCHA（`recaptcha.net` / `gstatic.com`）等易被直连或广告列表误伤的核心域名已前置代理兜底
 - 兼容 MiHub 等订阅的 `🌐 DNS 出口`：覆写后保留同名隐藏 DNS 代理组，避免 DNS 引用悬空导致解析失败
 - 支持用户自定义直连 IP/域名（Tailscale、WireGuard 等）
@@ -121,10 +121,12 @@ const directDomains = [
 AI（默认美国）
 电报消息
 苹果服务
-广告过滤（默认关闭）
+广告过滤（默认 DIRECT；可选 REJECT 拦截 / 节点选择 委托主组）
 全局直连
 漏网之鱼
 ```
+
+> 未被前置规则（自定义直连、`forceProxyDomains` 等）命中的广告规则（`reject-domain`）流量，由「广告过滤」组决定出口：`DIRECT` 为关闭过滤，`REJECT` 为拦截，`节点选择` 为交给主选择组按当前选择转发。若遇到规则误判导致直连打不开，把「广告过滤」切到 `节点选择`，并确认主「节点选择」当前选中的是可用代理或代理组（不是 `DIRECT`，所选组也不要为空回退到 `DIRECT`）；否则仍会直连。
 
 ## 许可证
 
