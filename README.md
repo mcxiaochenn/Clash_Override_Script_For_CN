@@ -1,3 +1,11 @@
+> [!WARNING]
+> **仓库已迁移并归档**：本项目已与 `clash-rules-cn` 合并升级为全新统一仓库 👉 **[mcxiaochenn/net-rules-cn](https://github.com/mcxiaochenn/net-rules-cn)**。
+>
+> - 覆写脚本新地址：
+>   - 稳定版 CDN：`https://cdn.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@main/build/latest/mihomo-cn-override-latest.js`
+>   - 每日版 CDN：`https://cdn.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@main/build/daily/mihomo-cn-override-daily.js`
+> - 新仓库同步聚合多端规则集（`.yaml` / `.list` / `loon/*.lsr`）、脱敏客户端配置模板（Loon / mihomo）与覆写脚本。
+
 # Clash Override Script For CN / 适合中国宝宝体质的 Clash 覆写脚本
 
 基于 [mcxiaochenn/clash-rules-cn](https://github.com/mcxiaochenn/clash-rules-cn) 的 mihomo (Clash Meta) 覆写脚本，适用于 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)。
